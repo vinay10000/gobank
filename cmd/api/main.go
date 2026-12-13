@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"os"
 )
 
 type healthResponse struct {
@@ -20,9 +21,11 @@ func healthHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
+	port := ":" + getEnv("PORT", "8080")
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", healthHandler)
-	err := http.ListenAndServe(":8080", mux)
+	log.Println("Port is : ", port)
+	err := http.ListenAndServe(port, mux)
 	log.Fatal(err)
 }
 
@@ -30,4 +33,13 @@ func writeJSON(w http.ResponseWriter, status int, data any) error {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	return json.NewEncoder(w).Encode(data)
+}
+
+func getEnv(key string, fallback string) string {
+	value := os.Getenv(key)
+	if value == "" {
+		return fallback
+	}
+	return value
+
 }

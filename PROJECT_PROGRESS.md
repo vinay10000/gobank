@@ -2,14 +2,15 @@
 
 ## Current
 - Stage: 1 — Modular Monolith
-- Feature: Configuration — port from `PORT` env var + `getEnv` helper + `TestGetEnv` (Task 5)
-- Next: structured logging (log/slog), then PostgreSQL
+- Feature: Structured logging — switch to `log/slog` JSON logger (Task 6)
+- Next: PostgreSQL (Docker intro, first table, connecting from Go)
 
 ## Completed
 - [x] Task 1: Go module + `cmd/api` entrypoint, `.gitignore`, first commit
 - [x] Task 2: HTTP server + `GET /health` (net/http ServeMux, log.Fatal on startup failure)
 - [x] Task 3: `healthResponse` struct + `writeJSON(w, status, data) error` helper (closed at user request; Q1 answer given in note)
 - [x] Task 4: `TestHealthHandler` in `cmd/api/main_test.go` (httptest recorder, Errorf vs Fatalf, decode with `&`) — passes
+- [x] Task 5: `getEnv(key, fallback)` + port from `PORT`, startup log before blocking call, `TestGetEnv` covering both paths (t.Setenv)
 
 ## Architectural decisions
 - Module path: github.com/vinay10000/gobank
@@ -44,6 +45,9 @@
 - Task 3 review 5: code ✅ final. Q1 (exported fields & JSON) unanswered → reteach via experiment; Q2 misconception: thought `log.Println` shows error to the user (it goes to server log only)
 - Task 3 review 6: experiment 1 done (saw field vanish + go vet warning); Q1 still describes *what*, not *why*; experiment left in main.go (needs undo); experiment 2 pending
 - Task 4 review 1: `rec.Header().Get("application/json")` → passed header value instead of name; test failed (bug in test, not handler)
+- Task 5 review 1: startup log placed after blocking `ListenAndServe` (never prints); `TestGetEnv` had no assertions (can't fail) and case 2 duplicated case 1; files not gofmt'd
+- Task 5 review 2: log order fixed ✅; `t.Errorf` called without `if` → test always fails; case 2 still sets "9090"
+- Task 5 review 3: assertions correct ✅; case 2 sets PORT to a value, so the fallback path is never tested; gofmt still not run
 
 ## To revisit
 - Blocking calls (why code after ListenAndServe doesn't run)

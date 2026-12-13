@@ -34,3 +34,16 @@ func TestHealthHandler(t *testing.T) {
 			response.Service, "gobank")
 	}
 }
+
+func TestGetEnv(t *testing.T) {
+	t.Setenv("PORT", "9090")
+	port1 := getEnv("PORT", "8080")
+	if port1 != "9090" {
+		t.Errorf("got port %q want %q", port1, "9090")
+	}
+	t.Setenv("PORT", "")
+	port2 := getEnv("PORT", "8080")
+	if port2 != "8080" {
+		t.Errorf("got port %q want %q", port2, "8080")
+	}
+}
