@@ -1,23 +1,33 @@
 package main
 
 import (
-	"fmt"
+	"encoding/json"
 	"log"
 	"net/http"
 )
 
+type healthResponse struct {
+	Status  string `json:"status"`
+	Service string `json:"service"`
+}
+
 // healthHandler tells callers the server is alive.
 func healthHandler(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	fmt.Fprintln(w, `{"status":"ok"}`)
+	hr := healthResponse{Status: "ok", Service: "gobank"}
+	if err := writeJSON(w, http.StatusOK, hr); err != nil {
+		log.Println(err)
+	}
 }
 
 func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", healthHandler)
-
-	fmt.Println("GoBank API listening on :8080")
 	err := http.ListenAndServe(":8080", mux)
 	log.Fatal(err)
+}
+
+func writeJSON(w http.ResponseWriter, status int, data any) error {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	return json.NewEncoder(w).Encode(data)
 }
